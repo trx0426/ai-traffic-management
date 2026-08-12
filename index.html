@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 智慧交通治理方案</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;scroll-behavior:smooth}
+:root{--primary:#0d47a1;--primary-light:#1565c0;--accent:#00bcd4;--accent2:#ff6f00;--bg:#f0f4f8;--card-bg:#fff;--text:#1a1a2e;--text2:#555;--shadow:0 8px 32px rgba(0,0,0,.12)}
+body{background:var(--bg);color:var(--text);line-height:1.6}
+
+.hero{background:linear-gradient(135deg,#0d47a1 0,#00bcd4 100%);color:#fff;padding:60px 20px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");opacity:.3}
+.hero h1{font-size:2.8em;font-weight:800;letter-spacing:2px;position:relative}
+.hero p{font-size:1.2em;opacity:.9;margin-top:10px;position:relative}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.2);padding:6px 20px;border-radius:20px;font-size:.9em;margin-top:14px;backdrop-filter:blur(4px);position:relative}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);box-shadow:0 2px 12px rgba(0,0,0,.08);padding:0 20px}
+nav ul{list-style:none;display:flex;justify-content:center;gap:4px;max-width:1000px;margin:0 auto;overflow-x:auto}
+nav li a{display:block;padding:14px 18px;text-decoration:none;color:var(--text2);font-size:.9em;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s}
+nav li a:hover,nav li a.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+.section{padding:60px 20px;max-width:1100px;margin:0 auto}
+.section-title{font-size:1.8em;font-weight:700;margin-bottom:10px;color:var(--primary)}
+.section-subtitle{color:var(--text2);margin-bottom:36px;font-size:1.05em}
+
+.card{background:var(--card-bg);border-radius:16px;box-shadow:var(--shadow);padding:30px;margin-bottom:24px;transition:transform .2s}
+.card:hover{transform:translateY(-2px)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+@media(max-width:768px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+#demo{background:linear-gradient(135deg,#e3f2fd,#e0f7fa);padding:60px 20px}
+.demo-container{max-width:1100px;margin:0 auto}
+.demo-title{font-size:1.8em;font-weight:700;color:var(--primary);margin-bottom:8px;text-align:center}
+.demo-subtitle{text-align:center;color:var(--text2);margin-bottom:30px}
+
+.intersection-wrapper{position:relative;background:#2e7d32;border-radius:16px;padding:20px;box-shadow:var(--shadow);overflow:hidden}
+#trafficCanvas{display:block;margin:0 auto;border-radius:12px;background:#3a8a3a;width:100%;max-width:700px;height:auto}
+
+.btn-group{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.btn-group button{padding:8px 18px;border:none;border-radius:6px;font-size:.88em;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-light)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-accent:hover{background:#0097a7}
+.btn-warning{background:var(--accent2);color:#fff}
+.btn-warning:hover{background:#e65100}
+.btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)!important}
+.btn-outline:hover{background:var(--primary);color:#fff}
+.btn-ghost{background:rgba(255,255,255,.6);color:var(--text2)}
+.btn-ghost:hover{background:rgba(255,255,255,.85)}
+
+/* Results table */
+.results-table{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.result-row{display:grid;grid-template-columns:100px 1fr 80px 80px;align-items:center;gap:8px;padding:8px 12px;border-radius:6px;background:rgba(255,255,255,.7)}
+.result-row.active{background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.result-row .label{font-weight:600;font-size:.88em}
+.result-row .bar-wrap{height:18px;background:rgba(0,0,0,.06);border-radius:9px;overflow:hidden}
+.result-row .bar{height:100%;border-radius:9px;transition:width .5s;min-width:4px}
+.result-row .time{font-weight:700;font-size:1em;text-align:right}
+.result-row .eff{font-weight:700;font-size:.88em;text-align:right}
+
+.mode-indicator{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:8px 16px;background:rgba(255,255,255,.8);border-radius:8px;backdrop-filter:blur(4px)}
+.mode-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+/* Stats */
+.stats-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.stat-box{flex:1;min-width:70px;background:rgba(255,255,255,.85);border-radius:6px;padding:8px;text-align:center}
+.stat-box .num{font-size:1.2em;font-weight:800;color:var(--primary);display:block}
+.stat-box .lbl{font-size:.7em;color:var(--text2);margin-top:2px}
+
+/* Rest of the page sections keep same styling */
+.section h2{font-size:1.8em;font-weight:700;margin-bottom:10px;color:var(--primary)}
+.section h3{font-size:1.1em;color:var(--primary);margin-bottom:8px}
+.arch-flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:20px 0}
+.arch-node{background:var(--card-bg);border-radius:12px;padding:16px 24px;box-shadow:var(--shadow);text-align:center;min-width:100px;border:2px solid var(--accent)}
+.arch-node.primary{border-color:var(--primary);background:var(--primary);color:#fff}
+.arch-node.secondary{border-color:var(--accent2)}
+.arch-arrow{font-size:1.8em;color:var(--text2)}
+.tech-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tech-tag{padding:4px 14px;border-radius:20px;font-size:.8em;font-weight:600;background:#e3f2fd;color:var(--primary)}
+ul{margin:8px 0 0 18px;color:var(--text2)}
+.timeline{position:relative;padding-left:30px;margin:20px 0}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:3px;background:var(--accent);border-radius:2px}
+.timeline-item{position:relative;margin-bottom:24px;padding-left:20px}
+.timeline-item::before{content:'';position:absolute;left:-26px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--primary);border:3px solid var(--accent)}
+.timeline-item .time{font-weight:700;color:var(--primary);font-size:.9em}
+.timeline-item .desc{color:var(--text2);font-size:.93em}
+.robot-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:16px 0}
+.robot-feat{background:#f5f7fa;border-radius:10px;padding:16px;text-align:center;border-left:4px solid var(--accent)}
+.robot-feat .icon{font-size:2em;margin-bottom:6px}
+.robot-feat h4{font-size:.95em;margin-bottom:4px}
+.robot-feat p{font-size:.82em;color:var(--text2)}
+.disclosure-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:768px){.disclosure-grid{grid-template-columns:1fr}}
+.disclosure-box{border-radius:12px;padding:20px;border:2px solid #e0e0e0}
+.disclosure-box.blue{border-color:var(--accent);background:#e0f7fa}
+.disclosure-box.orange{border-color:var(--accent2);background:#fff3e0}
+.disclosure-box h4{margin-bottom:8px}
+.disclosure-box ul{margin:8px 0 0 18px;color:var(--text2);font-size:.9em}
+.github-link{display:inline-flex;align-items:center;gap:8px;background:#333;color:#fff;padding:10px 24px;border-radius:8px;text-decoration:none;font-weight:600;transition:background .2s}
+.github-link:hover{background:#555}
+footer{background:var(--primary);color:rgba(255,255,255,.8);text-align:center;padding:30px 20px;font-size:.9em}
+.scroll-top{position:fixed;bottom:30px;right:30px;width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:1.5em;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none;z-index:99}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="badge">AI + 城市治理</span>
+  <h1>AI 智慧交通治理方案</h1>
+  <p>固定车流 · 四种模式回放对比</p>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="#demo">交互演示</a></li>
+    <li><a href="#intro">项目介绍</a></li>
+    <li><a href="#signal">信号灯</a></li>
+    <li><a href="#robot">机器人</a></li>
+    <li><a href="#disclosure">AI 披露</a></li>
+  </ul>
+</nav>
+
+<!-- ===== DEMO ===== -->
+<section id="demo">
+  <div class="demo-container">
+    <h2 class="demo-title">🚦 固定车流 · 四模式回放对比</h2>
+    <p class="demo-subtitle">先生成车流，再一键依次跑完四种模式，看同一批车在不同策略下的总通行时间</p>
+
+    <div class="intersection-wrapper">
+      <canvas id="trafficCanvas" width="700" height="640"></canvas>
+
+      <div class="btn-group">
+        <button class="btn-primary" onclick="generateTraffic()">🎲 重新生成车流</button>
+        <button class="btn-accent" onclick="runAllModes()">▶ 一键跑四种模式</button>
+        <button class="btn-ghost" onclick="togglePause()" id="pauseBtn">⏸ 暂停</button>
+      </div>
+
+      <div class="mode-indicator" id="modeIndicator">
+        <span class="mode-dot green" id="modeDot"></span>
+        <span id="modeLabel" style="font-weight:600">等待开始</span>
+        <span id="simTimer" style="color:var(--text2);font-size:.85em;margin-left:8px">⏱ 0帧</span>
+        <span id="carCounter" style="color:var(--text2);font-size:.85em;margin-left:8px">🚗 0/0</span>
+      </div>
+
+      <!-- Results comparison table -->
+      <div class="results-table" id="resultsTable">
+        <div class="result-row" id="r-normal">
+          <span class="label" style="color:#4caf50">① 正常模式</span>
+          <div class="bar-wrap"><div class="bar" id="bar-normal" style="width:0%;background:#4caf50"></div></div>
+          <span class="time" id="t-normal">—</span>
+          <span class="eff" id="e-normal">—</span>
+        </div>
+        <div class="result-row" id="r-congest">
+          <span class="label" style="color:#f44336">② 拥堵模式</span>
+          <div class="bar-wrap"><div class="bar" id="bar-congest" style="width:0%;background:#f44336"></div></div>
+          <span class="time" id="t-congest">—</span>
+          <span class="eff" id="e-congest">—</span>
+        </div>
+        <div class="result-row" id="r-ai">
+          <span class="label" style="color:#2196f3">③ AI 优化</span>
+          <div class="bar-wrap"><div class="bar" id="bar-ai" style="width:0%;background:#2196f3"></div></div>
+          <span class="time" id="t-ai">—</span>
+          <span class="eff" id="e-ai">—</span>
+        </div>
+        <div class="result-row" id="r-robot">
+          <span class="label" style="color:#ff9800">④ 机器人指挥</span>
+          <div class="bar-wrap"><div class="bar" id="bar-robot" style="width:0%;background:#ff9800"></div></div>
+          <span class="time" id="t-robot">—</span>
+          <span class="eff" id="e-robot">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Other sections (intro, signal, robot, disclosure) ===== -->
+<section id="intro" class="section">
+  <h2>① 项目介绍</h2>
+  <p class="section-subtitle" style="color:var(--text2);margin-bottom:24px;font-size:1.05em">核心目标 · 整体架构 · 设计思路</p>
+  <div class="card"><h3>核心目标</h3><p>本项目运用 AI 技术解决城市交通拥堵，提出<strong>"AI 自适应信号灯控制 + 智能交警指挥机器人"</strong>双轨并行的综合治理方案。实现从"车看灯"到"灯看车"再到"机器人指挥车"的跨越式升级。</p></div>
+  <div class="grid-2">
+    <div class="card"><h3>🎯 痛点解决</h3><ul><li>传统固定配时，无法应对动态车流</li><li>突发拥堵响应滞后</li><li>交警现场指挥风险高</li><li>多路口缺乏协同</li></ul></div>
+    <div class="card"><h3>💡 核心价值</h3><ul><li>通行效率提升 30%–50%</li><li>延误减少 40%–60%</li><li>事故响应降至 3 分钟内</li><li>现场执勤需求减 70%</li></ul></div>
+  </div>
+  <div class="card" style="text-align:center">
+    <div class="arch-flow">
+      <div class="arch-node primary">云端 AI 决策中心<br><span style="font-size:.7em;opacity:.8">深度强化学习 + 数字孪生</span></div>
+      <span class="arch-arrow">⬅➡</span>
+      <div class="arch-node secondary">5G / V2X 通信</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px">
+      <div class="arch-node" style="border-color:var(--primary)"><div style="font-weight:700;color:var(--primary)">自适应信号灯</div><div style="font-size:.8em;color:var(--text2);margin-top:6px">路侧感知 · 边缘计算 · 智能信号机</div></div>
+      <div class="arch-node" style="border-color:var(--accent2)"><div style="font-weight:700;color:var(--accent2)">交警指挥机器人</div><div style="font-size:.8em;color:var(--text2);margin-top:6px">自主导航 · 机械臂 · 语音 · LED</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="signal" class="section">
+  <h2>② AI 自适应信号灯</h2>
+  <p class="section-subtitle" style="color:var(--text2);margin-bottom:24px;font-size:1.05em">实时感知 → 预测 → 决策 → 执行 → 反馈</p>
+  <div class="card"><h3>核心思路</h3><p>路口部署视觉感知设备，实时监测各方向车流量。AI 模型根据实时数据动态调整红绿灯配时——车多的方向延长绿灯，车少的方向缩短甚至跳过相位。</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><span class="tech-tag">📷 实时车辆检测</span><span class="tech-tag">📊 排队长度分析</span><span class="tech-tag">🧠 动态配时决策</span></div></div>
+  <div class="grid-2">
+    <div class="card"><h3>📈 流量预测模型</h3><p style="font-size:.9em;color:var(--text2)">Transformer-LSTM 架构，预测未来 15 分钟各车道到达量</p></div>
+    <div class="card"><h3>🧠 配时优化模型</h3><p style="font-size:.9em;color:var(--text2)">深度强化学习 DQN/PPO，状态：排队长度、等待时间；动作：相位顺序、绿灯时长</p></div>
+  </div>
+</section>
+
+<section id="robot" class="section">
+  <h2>③ 智能交警指挥机器人</h2>
+  <p class="section-subtitle" style="color:var(--text2);margin-bottom:24px;font-size:1.05em">拥堵时自主出动 · 灵活指挥 · 人机协作</p>
+  <div class="card"><h3>核心思路</h3><p>可自主移动的交警机器人，平时待命。监测到严重拥堵时云端调度前往现场，通过手势、LED 屏和语音实时指挥各方向车辆。</p></div>
+  <div class="card">
+    <div class="robot-features">
+      <div class="robot-feat"><div class="icon">🚦</div><h4>拥堵自主识别</h4><p>排队 >150 米或车速 <5 km/h 持续 3 分钟即触发</p></div>
+      <div class="robot-feat"><div class="icon">🤖</div><h4>多目标协同</h4><p>双臂标准交警手势 + LED + 语音</p></div>
+      <div class="robot-feat"><div class="icon">📸</div><h4>违规干预</h4><p>识别闯红灯自动抓拍喊话</p></div>
+      <div class="robot-feat"><div class="icon">👮</div><h4>人机协作</h4><p>有真人交警时自动辅助</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="disclosure" class="section">
+  <h2>④ AI 使用披露</h2>
+  <p class="section-subtitle" style="color:var(--text2);margin-bottom:24px;font-size:1.05em">区分"项目中讨论的 AI"与"制作网页借助的 AI"</p>
+  <div class="disclosure-grid">
+    <div class="disclosure-box blue"><h4 style="color:var(--primary)">🧠 项目中的 AI</h4><ul><li>深度强化学习(DQN/PPO)配时优化</li><li>Transformer-LSTM 流量预测</li><li>YOLOv8 车辆检测</li><li>ROS 2 + Navigation 2 机器人导航</li></ul></div>
+    <div class="disclosure-box orange"><h4 style="color:var(--accent2)">💻 制作网页的 AI</h4><ul><li>AI 助手生成 HTML/CSS/Canvas/JS</li><li>人工需求定义、参数验证、文案补充</li></ul></div>
+  </div>
+</section>
+
+<footer><strong>AI + 城市治理</strong> — AI 智慧交通治理方案 · 2026 AI 创作工坊</footer>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ===== SIMULATION =====
+const canvas = document.getElementById('trafficCanvas');
+const ctx = canvas.getContext('2d');
+const W = 700, H = 640, CX = 350, CY = 320, RW = 50;
+const SL = { N: CY - RW/2 - 8, S: CY + RW/2 + 8, W: CX - RW/2 - 8, E: CX + RW/2 + 8 };
+
+// Traffic schedule: pre-generated car events
+let schedule = [];
+let scheduleIdx = 0;
+let cars = [];
+let paused = false;
+let frame = 0;
+let activeMode = null;     // 'normal','congest','ai','robot'
+let modeComplete = false;
+let modeResults = { normal: null, congest: null, ai: null, robot: null };
+let modeOrder = ['normal','congest','ai','robot'];
+let runningAll = false;
+let currentModeIdx = 0;
+
+function generateTraffic() {
+  schedule = [];
+  let f = 0;
+  while (f < 600) {
+    for (let d = 0; d < 4; d++) {
+      const n = Math.floor(Math.random() * 7); // 0~6 per direction → ~200辆总
+      for (let i = 0; i < n; i++) schedule.push({ frame: f, dir: d });
+    }
+    f += 40;
+  }
+  schedule.sort((a,b) => a.frame - b.frame);
+  document.getElementById('carCounter').textContent = '🚗 0/' + schedule.length;
+  document.getElementById('modeLabel').textContent = '✅ 车流已生成 (' + schedule.length + ' 辆)，请选择模式';
+}
+
+function spawnFromSchedule(car) {
+  let x, y;
+  const d = car.dir;
+  if (d === 0) { x = CX - 6 + Math.random()*12-6; y = -20 - Math.random()*10; }
+  else if (d === 1) { x = CX + 6 + Math.random()*12-6; y = H + 20 + Math.random()*10; }
+  else if (d === 2) { x = -20 - Math.random()*10; y = CY - 6 + Math.random()*12-6; }
+  else { x = W + 20 + Math.random()*10; y = CY + 6 + Math.random()*12-6; }
+  cars.push({ dir:d, x, y, wait:0, totalWait:0, passed:false, crossed:false });
+}
+
+function isGreen(dir) {
+  if (activeMode === 'robot') return true;  // robot: all directions open
+  if (dir === 0 || dir === 1) return greenDir === 0;
+  return greenDir === 1;
+}
+
+let greenDir = 0, phaseTimer = 0, aiText = '';
+
+function updateAI() {
+  if (activeMode !== 'ai') return;
+  const qNS = cars.filter(c => (c.dir===0||c.dir===1) && !c.passed).length;
+  const qEW = cars.filter(c => (c.dir===2||c.dir===3) && !c.passed).length;
+  const diff = qNS - qEW;
+  if (phaseTimer < 60) { aiText = '⏳ 最短绿灯 ('+(60-phaseTimer)+'帧)'; }
+  else if (diff > 2 && greenDir === 1) { greenDir=0; phaseTimer=0; aiText='⬆⬇ 南北多 '+diff+'辆 → 切换'; }
+  else if (diff < -2 && greenDir === 0) { greenDir=1; phaseTimer=0; aiText='⬅➡ 东西多 '+(-diff)+'辆 → 切换'; }
+  else if (phaseTimer > 150) {
+    if (qNS > qEW && greenDir === 1) { greenDir=0; phaseTimer=0; aiText='⬆⬇ 更多 → 切换'; }
+    else if (qEW > qNS && greenDir === 0) { greenDir=1; phaseTimer=0; aiText='⬅➡ 更多 → 切换'; }
+    else if (phaseTimer > 180) { greenDir=1-greenDir; phaseTimer=0; aiText='↻ 强制交替'; }
+  } else { aiText='✅ 均衡 (NS:'+qNS+' EW:'+qEW+')'; }
+}
+
+function simulate() {
+  if (paused || modeComplete || !activeMode) { requestAnimationFrame(simulate); return; }
+
+  frame++; phaseTimer++;
+
+  // Spawn from schedule
+  while (scheduleIdx < schedule.length && schedule[scheduleIdx].frame <= frame) {
+    spawnFromSchedule(schedule[scheduleIdx]);
+    scheduleIdx++;
+  }
+
+  // Traffic control
+  if (activeMode === 'normal' || activeMode === 'congest') {
+    const switchFrame = activeMode === 'congest' ? 350 : 200;
+    if (phaseTimer > switchFrame) { greenDir = 1 - greenDir; phaseTimer = 0; }
+  }
+  updateAI();
+
+  // Update cars
+  const spd = 4.0;
+  for (const car of cars) {
+    if (car.passed) continue;
+    if (!car.crossed) {
+      if ((car.dir===0 && car.y>=SL.N) || (car.dir===1 && car.y<=SL.S) ||
+          (car.dir===2 && car.x>=SL.W) || (car.dir===3 && car.x<=SL.E)) car.crossed = true;
+    }
+    const green = isGreen(car.dir);
+    if (!green && !car.crossed) {
+      if (car.dir === 0) { if (car.y+spd >= SL.N) { car.wait++; car.totalWait++; continue; } car.y += spd; }
+      else if (car.dir === 1) { if (car.y-spd <= SL.S) { car.wait++; car.totalWait++; continue; } car.y -= spd; }
+      else if (car.dir === 2) { if (car.x+spd >= SL.W) { car.wait++; car.totalWait++; continue; } car.x += spd; }
+      else { if (car.x-spd <= SL.E) { car.wait++; car.totalWait++; continue; } car.x -= spd; }
+      car.wait++; car.totalWait++;
+    } else {
+      car.wait = 0;
+      if (car.dir === 0) car.y += spd; else if (car.dir === 1) car.y -= spd;
+      else if (car.dir === 2) car.x += spd; else car.x -= spd;
+      if (car.y > H+20 || car.y < -20 || car.x > W+20 || car.x < -20) { car.passed = true; }
+    }
+  }
+
+  // Check completion: all cars in schedule processed AND all cars off screen
+  const activeCars = cars.filter(c => !c.passed).length;
+  if (scheduleIdx >= schedule.length && activeCars === 0) {
+    modeComplete = true;
+    modeResults[activeMode] = frame;
+    const labels = {normal:'① 正常模式',congest:'② 拥堵模式',ai:'③ AI 优化',robot:'④ 机器人指挥'};
+    document.getElementById('modeLabel').textContent = '✅ ' + labels[activeMode] + ' 完成 (' + frame + ' 帧)';
+    updateResults();
+
+    if (runningAll && currentModeIdx < modeOrder.length - 1) {
+      currentModeIdx++;
+      setTimeout(() => startMode(modeOrder[currentModeIdx]), 800);
+    } else if (runningAll) {
+      runningAll = false;
+      document.getElementById('modeLabel').textContent = '🏁 四种模式均已完成！';
+    }
+  }
+
+  // Update UI
+  document.getElementById('simTimer').textContent = '⏱ ' + frame + '帧';
+  const total = schedule.length;
+  const passed = cars.filter(c=>c.passed).length;
+  document.getElementById('carCounter').textContent = '🚗 ' + passed + '/' + total;
+
+  draw();
+  requestAnimationFrame(simulate);
+}
+
+function startMode(mode) {
+  // Reset
+  cars = []; scheduleIdx = 0; frame = 0; phaseTimer = 0; greenDir = 0;
+  activeMode = mode; modeComplete = false; aiText = '';
+  document.getElementById('modeDot').className = 'mode-dot ' +
+    (mode==='normal'?'green':mode==='congest'?'red':mode==='ai'?'blue':'orange');
+  const labels = {normal:'▶ ① 正常模式（固定配时·基准）',congest:'▶ ② 拥堵模式（车流量大）',
+    ai:'▶ ③ AI 自适应优化',robot:'▶ ④ 机器人指挥（全方向放行）'};
+  document.getElementById('modeLabel').textContent = labels[mode];
+}
+
+function runAllModes() {
+  if (!schedule.length) { generateTraffic(); }
+  modeResults = { normal: null, congest: null, ai: null, robot: null };
+  // Reset results display
+  ['normal','congest','ai','robot'].forEach(m => {
+    document.getElementById('t-'+m).textContent = '—';
+    document.getElementById('e-'+m).textContent = '—';
+    document.getElementById('bar-'+m).style.width = '0%';
+    document.getElementById('r-'+m).classList.remove('active');
+  });
+  runningAll = true; currentModeIdx = 0;
+  startMode(modeOrder[0]);
+}
+
+function updateResults() {
+  // Calculate max time for bar scaling
+  const times = Object.values(modeResults).filter(t => t !== null);
+  if (!times.length) return;
+  const maxT = Math.max(...times);
+
+  // Normal mode is baseline
+  const baseline = modeResults['normal'];
+  const modeNames = {normal:'正常模式',congest:'拥堵模式',ai:'AI 优化',robot:'机器人指挥'};
+
+  for (const m of ['normal','congest','ai','robot']) {
+    const t = modeResults[m];
+    if (t === null) continue;
+    const pct = (t / maxT) * 100;
+    document.getElementById('t-'+m).textContent = t + '帧';
+    document.getElementById('bar-'+m).style.width = pct + '%';
+    const el = document.getElementById('r-'+m);
+    el.classList.toggle('active', m === activeMode);
+
+    if (m === 'normal') {
+      document.getElementById('e-normal').textContent = '基准';
+    } else if (baseline !== null && baseline > 0) {
+      const eff = Math.round(((baseline - t) / baseline) * 100);
+      const effText = (eff > 0 ? '+' : '') + eff + '%';
+      document.getElementById('e-'+m).textContent = effText;
+      document.getElementById('e-'+m).style.color = eff >= 0 ? '#4caf50' : '#f44336';
+    }
+  }
+}
+
+function togglePause() {
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? '▶ 继续' : '⏸ 暂停';
+}
+
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  // Roads
+  ctx.fillStyle='#4a4a4a'; ctx.fillRect(CX-RW/2,0,RW,H); ctx.fillRect(0,CY-RW/2,W,RW);
+  ctx.strokeStyle='#ffeb3b'; ctx.setLineDash([12,12]); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(CX,0); ctx.lineTo(CX,CY-RW/2); ctx.moveTo(CX,CY+RW/2); ctx.lineTo(CX,H);
+  ctx.moveTo(0,CY); ctx.lineTo(CX-RW/2,CY); ctx.moveTo(CX+RW/2,CY); ctx.lineTo(W,CY); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(CX-RW/2,CY-RW/2); ctx.lineTo(CX+RW/2,CY-RW/2);
+  ctx.moveTo(CX-RW/2,CY+RW/2); ctx.lineTo(CX+RW/2,CY+RW/2);
+  ctx.moveTo(CX-RW/2,CY-RW/2); ctx.lineTo(CX-RW/2,CY+RW/2);
+  ctx.moveTo(CX+RW/2,CY-RW/2); ctx.lineTo(CX+RW/2,CY+RW/2); ctx.stroke();
+  ctx.fillStyle='#2e7d32'; ctx.fillRect(CX-RW/2,CY-RW/2,RW,RW);
+  ctx.fillStyle='rgba(255,255,255,0.25)';
+  for(let i=0;i<6;i++){ctx.fillRect(CX-RW/2+5,CY-38+i*13,12,6);ctx.fillRect(CX+RW/2-17,CY-38+i*13,12,6);ctx.fillRect(CX-38+i*13,CY-RW/2+5,6,12);ctx.fillRect(CX-38+i*13,CY+RW/2-17,6,12)}
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='28px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('↑',CX,CY-RW/2-65);ctx.fillText('↓',CX,CY+RW/2+65);ctx.fillText('→',CX+RW/2+65,CY);ctx.fillText('←',CX-RW/2-65,CY);
+
+  // Traffic lights
+  const lx=CX+34,ly=CY-RW/2-10;
+  ctx.fillStyle='#222'; ctx.fillRect(lx,ly-22,18,28);
+  ctx.fillStyle=greenDir===0?'#4caf50':'#661111'; ctx.beginPath(); ctx.arc(lx+9,ly-8,7,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=greenDir===0?'#331111':'#f44336'; ctx.beginPath(); ctx.arc(lx+9,ly+6,7,0,Math.PI*2); ctx.fill();
+  const lx2=CX-RW/2-24; ctx.fillStyle='#222'; ctx.fillRect(lx2,ly-22,18,28);
+  ctx.fillStyle=greenDir===1?'#4caf50':'#661111'; ctx.beginPath(); ctx.arc(lx2+9,ly-8,7,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=greenDir===1?'#331111':'#f44336'; ctx.beginPath(); ctx.arc(lx2+9,ly+6,7,0,Math.PI*2); ctx.fill();
+
+  // Cars
+  for(const car of cars){
+    if(car.passed) continue;
+    const isV=car.dir===0||car.dir===1;
+    const w=isV?14:18,h=isV?18:14;
+    ctx.shadowColor='rgba(0,0,0,0.25)'; ctx.shadowBlur=5;
+    ctx.fillStyle='#ff6d00'; ctx.fillRect(car.x-w/2,car.y-h/2,w,h);
+    ctx.fillStyle='rgba(144,202,249,0.7)';
+    if(isV) ctx.fillRect(car.x-w/2+2,car.dir===0?car.y-h/2:car.y+h/2-4,w-4,4);
+    else ctx.fillRect(car.dir===2?car.x+w/2-4:car.x-w/2+2,car.y-h/2+2,4,h-4);
+    ctx.shadowBlur=0;
+  }
+
+  // Mode overlay
+  if(activeMode){
+    ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(8,6,140,24);
+    ctx.fillStyle='#fff'; ctx.font='bold 12px sans-serif'; ctx.textAlign='left'; ctx.textBaseline='top';
+    const names={normal:'① 正常模式',congest:'② 拥堵模式',ai:'③ AI 优化',robot:'④ 机器人指挥'};
+    ctx.fillText(names[activeMode],14,10);
+  }
+  if(aiText && activeMode==='ai'){
+    ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.fillRect(W/2-180,H-34,360,26);
+    ctx.fillStyle='#4fc3f7'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(aiText,W/2,H-21);
+  }
+
+  // Queue counts
+  ctx.font='bold 11px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  const qs={n:0,s:0,w:0,e:0};
+  for(const c of cars){if(c.passed)continue;if(c.dir===0)qs.n++;else if(c.dir===1)qs.s++;else if(c.dir===2)qs.e++;else qs.w++;}
+  const drawQ=(x,y,cnt,cl)=>{if(cnt===0)return;ctx.fillStyle='rgba(0,0,0,0.6)';const tw=ctx.measureText(cnt+'辆').width;ctx.fillRect(x-tw/2-6,y-9,tw+12,18);ctx.fillStyle=cl;ctx.fillText(cnt+'辆',x,y+1)};
+  drawQ(CX,CY-RW/2-35,qs.n,'#ff8a80');drawQ(CX,CY+RW/2+35,qs.s,'#ff8a80');
+  drawQ(CX-RW/2-35,CY,qs.e,'#ff8a80');drawQ(CX+RW/2+35,CY,qs.w,'#ff8a80');
+
+  // Status text
+  if(activeMode && !modeComplete){
+    ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(W-130,6,124,24);
+    ctx.fillStyle=greenDir===0?'#4caf50':'#f44336'; ctx.font='bold 11px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(greenDir===0?'↑↓ 绿灯':'←→ 绿灯',W-10,22);
+  }
+}
+
+// ===== INIT =====
+window.addEventListener('scroll',()=>{document.getElementById('scrollTop').style.display=window.scrollY>400?'block':'none'});
+generateTraffic();
+requestAnimationFrame(simulate);
+</script>
+</body>
+</html>
